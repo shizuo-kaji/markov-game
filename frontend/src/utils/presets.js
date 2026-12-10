@@ -1,9 +1,9 @@
 export const PRESETS = [
   {
     id: "solo",
-    title: "1人プレイ",
-    tag: "AI対戦",
-    description: "AIと1対1で練習",
+    title: "1人で遊ぶ",
+    tag: "vs AI",
+    description: "あなたのお店 vs AI",
     n: 2,
     m: 2,
     k: 3,
@@ -12,9 +12,9 @@ export const PRESETS = [
   },
   {
     id: "duo",
-    title: "2人対戦",
+    title: "2人で対戦",
     tag: "通信対戦",
-    description: "別々の端末で対戦",
+    description: "別々の端末で集客勝負",
     n: 2,
     m: 2,
     k: 3,
@@ -23,9 +23,9 @@ export const PRESETS = [
   },
   {
     id: "class",
-    title: "3人対戦",
+    title: "3人で対戦",
     tag: "授業向け",
-    description: "3人＋中立2点で対戦",
+    description: "3店舗＋中立2施設で対戦",
     n: 3,
     m: 2,
     k: 3,

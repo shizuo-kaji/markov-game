@@ -29,7 +29,7 @@ export default function FlowLab({
   changes = [],
   draftMoves = [],
   myNodeId = null,
-  title = "盤面",
+  title = "いまの街",
   autoPlay = false,
   mode = "experiment",
   initialDistribution,

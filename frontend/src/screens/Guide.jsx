@@ -7,7 +7,7 @@ export default function Guide() {
     <div className="page guide-page">
       <div className="page-heading">
         <div>
-          <h1>{t("ルールと数理モデル")}</h1>
+          <h1>{t("遊び方と数学")}</h1>
         </div>
         <a className="button primary small" href="#lab">
           {t("実験室を開く")}
@@ -32,7 +32,7 @@ export default function Guide() {
               document.getElementById("concepts").scrollIntoView();
             }}
           >
-            {t("数理モデル")}
+            {t("マルコフ連鎖と定常分布")}
           </a>
           <a
             href="#guide"
@@ -46,7 +46,7 @@ export default function Guide() {
         </nav>
         <div className="guide-content">
           <section id="rules" className="panel">
-            <h2>{t("遊び方")}</h2>
+            <h2>{t("お店に人を集めよう")}</h2>
             <p>
               {t(
                 "街にはプレイヤーのお店と公共施設があります。人々は矢印に沿ってランダムに歩きます。最後に自分のお店にいる人の割合が高いプレイヤーの勝ちです。",
@@ -100,7 +100,7 @@ export default function Guide() {
             </div>
           </section>
           <section id="concepts" className="panel">
-            <h2>{t("数理モデル")}</h2>
+            <h2>{t("マルコフ連鎖と定常分布")}</h2>
             <article>
               <h3>{t("1. 重みは、確率そのものではない")}</h3>
               <p>

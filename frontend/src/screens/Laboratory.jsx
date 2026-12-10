@@ -15,19 +15,19 @@ import {
 
 const challenges = [
   {
-    title: "重み変更と定常分布",
+    title: "駅からの道を太くすると？",
     description:
-      "駅 → あなたの店の重みを増やすと、定常分布はどう変化するか確認します。",
+      "駅 → あなたの店の重みを増やすと、お店に集まる割合がどう変わるか試します。",
   },
   {
-    title: "初期分布と収束",
+    title: "全員が同じ場所から出発すると？",
     description:
-      "初期分布を変えて再生し、同じ定常分布へ収束することと固定点 πP = π を確認します。",
+      "初期分布を変えて再生し、同じ定常分布へ落ち着くことと固定点 πP = π を確かめます。",
   },
   {
-    title: "PageRankモデル",
+    title: "PageRankとお店の引力",
     description:
-      "店から出る辺が0の自己ループ状態にランダムジャンプ α を加えて比較します。",
+      "お店から出る道を0にした状態にランダムジャンプ α を加えて、人の流れを比べます。",
   },
 ];
 
@@ -97,7 +97,7 @@ export default function Laboratory() {
     <div className="page">
       <div className="lab-header">
         <div className="lab-title-group">
-          <h1>{t("実験室")}</h1>
+          <h1>{t("街の実験室")}</h1>
           <span className="pill">{t("オフライン動作")}</span>
         </div>
         <a className="button small" href="#new">
@@ -130,7 +130,7 @@ export default function Laboratory() {
           onSelect={setSelection}
           draftMoves={moves}
           autoPlay={run > 0}
-          title={t("盤面")}
+          title={t("実験中の街")}
         />
         <aside className="editor-panel">
           <EdgeEditor
@@ -159,7 +159,7 @@ export default function Laboratory() {
             disabled={!moves.length}
             onClick={applyExperiment}
           >
-            {t("設定を適用")}
+            {t("変更して観察")}
             <Icon name="play" size={16} />
           </button>
           {message && (
@@ -226,7 +226,7 @@ export default function Laboratory() {
             onClick={() => loadChallenge(challenge)}
           >
             <Icon name="reset" size={16} />
-            {t("初期状態に戻す")}
+            {t("最初からやり直す")}
           </button>
         </aside>
       </div>

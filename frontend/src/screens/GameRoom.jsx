@@ -127,7 +127,7 @@ function Lobby({ room, session, onJoin, onSpectate }) {
       <div className="game-layout">
         <section className="board-card lobby-board">
           <div className="board-header-bar">
-            <h2>{t("初期盤面")}</h2>
+            <h2>{t("初期マップ")}</h2>
             <span className="pill">{t("定常分布 π")}</span>
           </div>
           <NetworkBoard
@@ -138,13 +138,13 @@ function Lobby({ room, session, onJoin, onSpectate }) {
           />
           <p className="fine-print">
             {t(
-              "辺の重みを変えて全員同時に提出し、最終ラウンドの定常分布の割合で順位を決めます。",
+              "道の重みを変えて全員同時に提出し、最後にお客さん（定常分布）を一番集めたお店の勝ちです。",
             )}
           </p>
         </section>
 
         <aside className="editor-panel">
-          <h2>{t("席を選んで参加")}</h2>
+          <h2>{t("どのお店で参加する？")}</h2>
           <div className="seat-list">
             {room.players.map((player, i) => (
               <button
@@ -198,7 +198,7 @@ function Lobby({ room, session, onJoin, onSpectate }) {
             }
             onClick={join}
           >
-            {busy ? t("参加しています…") : t("この席で参加する")}
+            {busy ? t("参加しています…") : t("このお店で参加する")}
             <Icon name="arrow" size={17} />
           </button>
           <button className="button full" onClick={onSpectate}>
@@ -304,7 +304,7 @@ function RoundEditor({ room, session, updateRoom }) {
           onSelect={setSelection}
           draftMoves={moves}
           myNodeId={session.player_id}
-          title={preview ? t("変更後の予測") : t("現在の盤面")}
+          title={preview ? t("変更後の予測") : t("いまの街")}
         />
         <label className="preview-toggle">
           <input
@@ -515,7 +515,7 @@ function Review({ room, round, onContinue }) {
           selection={selection}
           onSelect={setSelection}
           autoPlay
-          title={t("ラウンド {0} の盤面", [entry.round])}
+          title={t("ラウンド {0} の街", [entry.round])}
         />
         <aside className="editor-panel">
           <h2>{t("重みの変化")}</h2>
@@ -623,17 +623,26 @@ function Results({ room, exportRoom, onReview }) {
   return (
     <>
       <div className="result-header panel">
-        <div>
-          <h1>
-            {winners.length > 1
-              ? t("結果：引き分け")
-              : t("1位：{0}", [winners[0].name])}
-          </h1>
-          <p>{t("全 {0} ラウンド終了", [room.settings.max_turns_S])}</p>
+        <div className="result-title-group">
+          <span className="result-badge">
+            <Icon name="spark" size={20} />
+          </span>
+          <div>
+            <h1>
+              {winners.length > 1
+                ? t("同率1位！")
+                : t("1位：{0}", [winners[0].name])}
+            </h1>
+            <p>
+              {t("全 {0} ラウンド終了 · 一番人気のお店が決まりました", [
+                room.settings.max_turns_S,
+              ])}
+            </p>
+          </div>
         </div>
         <div className="result-actions">
           <a href="#new" className="button primary small">
-            {t("新しいルームを作る")}
+            {t("もう一度遊ぶ")}
             <Icon name="arrow" size={16} />
           </a>
           <button className="button small" onClick={onReview}>
@@ -868,7 +877,7 @@ export default function GameRoom({ id }) {
                   ? t("観戦中")
                   : waiting
                     ? t("提出済み")
-                    : t("操作中")}
+                    : t("作戦中")}
               </span>
             </div>
             <Scoreboard room={room} playerId={session?.player_id} />
@@ -888,7 +897,7 @@ export default function GameRoom({ id }) {
                 nodes={room.nodes}
                 matrix={room.matrix}
                 myNodeId={session?.player_id}
-                title={t("現在の盤面")}
+                title={t("いまの街")}
               />
               <aside className="editor-panel">
                 <ReadyList room={room} playerId={session?.player_id} />

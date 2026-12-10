@@ -213,7 +213,7 @@ export default function NetworkBoard({
             height="24"
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="1" cy="1" r="0.8" fill="#c7d0c4" />
+            <circle cx="1" cy="1" r="0.85" fill="#d3d9c8" />
           </pattern>
           <marker
             id={`${id}-arrow`}
@@ -260,6 +260,7 @@ export default function NetworkBoard({
             <path d="M1 1 9 5 1 9Z" fill="#c85a32" />
           </marker>
         </defs>
+        <rect width="700" height="470" fill="#f9f8f0" />
         <rect width="700" height="470" fill={`url(#${id}-grid)`} />
         {edges.map(({ source, target, i, j, selected, geometry, change, draftMove }) => {
           const markerName = selected
@@ -471,14 +472,21 @@ export default function NetworkBoard({
               }}
             >
               {isMine && (
-                <circle
-                  r="45"
-                  fill="none"
-                  className="node-mine-ring"
-                  stroke={COLORS[i]}
-                  strokeWidth="2.5"
-                  strokeDasharray="4 3"
-                />
+                <>
+                  <circle
+                    r="43"
+                    fill={COLORS[i]}
+                    fillOpacity="0.1"
+                  />
+                  <circle
+                    r="45"
+                    fill="none"
+                    className="node-mine-ring"
+                    stroke={COLORS[i]}
+                    strokeWidth="2.5"
+                    strokeDasharray="4 3"
+                  />
+                </>
               )}
               {isPlayer ? (
                 <>
