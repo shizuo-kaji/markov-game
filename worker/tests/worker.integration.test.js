@@ -177,12 +177,29 @@ after(async () => {
 });
 
 test("CORS preflight and health headers work", async () => {
-  const preflight = await fetch(`${baseUrl}/rooms`, { method: "OPTIONS" });
-  assert.equal(preflight.status, 204);
-  assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+  const allowedPreflight = await fetch(`${baseUrl}/rooms`, {
+    method: "OPTIONS",
+    headers: { Origin: "https://shizuo-kaji.github.io" },
+  });
+  assert.equal(allowedPreflight.status, 204);
+  assert.equal(
+    allowedPreflight.headers.get("access-control-allow-origin"),
+    "https://shizuo-kaji.github.io",
+  );
+  assert.match(allowedPreflight.headers.get("vary") || "", /Origin/i);
   assert.match(
-    preflight.headers.get("access-control-allow-headers") || "",
+    allowedPreflight.headers.get("access-control-allow-headers") || "",
     /X-Player-Token/i,
+  );
+
+  const deniedPreflight = await fetch(`${baseUrl}/rooms`, {
+    method: "OPTIONS",
+    headers: { Origin: "https://evil.example" },
+  });
+  assert.equal(deniedPreflight.status, 204);
+  assert.equal(
+    deniedPreflight.headers.get("access-control-allow-origin"),
+    null,
   );
 });
 

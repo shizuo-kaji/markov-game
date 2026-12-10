@@ -6,13 +6,13 @@
 
 ## プレイ
 
-**[ゲームを開く](https://markov-game-frontend.onrender.com/)**
+**[ゲームを開く](https://shizuo-kaji.github.io/markov-game/)**
 
-<a href="https://markov-game-frontend.onrender.com/">
+<a href="https://shizuo-kaji.github.io/markov-game/">
   <img src="images/QR.png" alt="ゲームのQRコード" width="150">
 </a>
 
-画面上部で日本語・英語を選べます。初回接続時はサーバーの起動をお待ちください。
+画面上部で日本語・英語を選べます。
 
 推奨設定は **2人・中立施設2つ・毎ラウンド3ポイント・5ラウンド**です。
 

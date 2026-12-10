@@ -6,13 +6,13 @@ A competitive game based on the stationary distribution of a Markov chain. Playe
 
 ## Play
 
-**[Open the game](https://markov-game-frontend.onrender.com/)**
+**[Open the game](https://shizuo-kaji.github.io/markov-game/)**
 
-<a href="https://markov-game-frontend.onrender.com/">
+<a href="https://shizuo-kaji.github.io/markov-game/">
   <img src="images/QR.png" alt="Game QR code" width="150">
 </a>
 
-Choose Japanese or English at the top of the screen. On your first visit, allow time for the server to start.
+Choose Japanese or English at the top of the screen.
 
 Recommended settings: **2 players, 2 neutral places, 3 points per round and 5 rounds**.
 
