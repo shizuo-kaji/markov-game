@@ -1,0 +1,16 @@
+{
+  "name": "markov-game-worker",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test tests/game.test.js",
+    "test:integration": "node --test tests/worker.integration.test.js",
+    "test:all": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

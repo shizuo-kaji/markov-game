@@ -84,3 +84,40 @@ uvicorn main:app --host 0.0.0.0 --port "$PORT" --workers 1
 メモリにルームを保持するため、複数workers・複数インスタンスでの運用には共有ストレージと配信基盤の追加が必要です。ヘルスチェックは `/health`。Python依存からNetworkXとSciPyを外し、初期配置はブラウザで決定します。フロントはReact中心に整理し、未使用のMUI・Emotion・Tailwind依存を削除、画面ごとのコード分割を行っています。旧画像素材はリポジトリに保持しつつ配信対象から外し、約27MBあった配信ディレクトリは、英語の翻訳を含めても数百KBに縮小しています（非圧縮）。
 
 既存のAWS補助スクリプトはこの変更で実行・検証していません。
+
+### GitHub Pages + Cloudflare Workers (Durable Objects) 構成
+
+コールドスタートなしで高速に動作させるため、`worker/` に Cloudflare Workers + Durable Objects（SQLite バックエンド・WebSocket Hibernation 対応）版バックエンドを用意しています。HTTP / WebSocket API の仕様は `backend/main.py` と同一です。
+
+#### ローカルで Worker を動かす・テストする
+
+```bash
+cd worker
+npm install
+npm run dev
+```
+
+別ターミナルで `frontend` を起動すると、既定で `http://localhost:8787` に向ける場合は `frontend/.env.local` に `VITE_APP_API_URL=http://127.0.0.1:8787` を設定します。
+
+```bash
+# worker ディレクトリから
+npm test              # ゲームロジック・数理モデル一致テスト
+npm run test:integration  # wrangler dev + Durable Objects + WebSocket 統合テスト
+```
+
+#### 初回デプロイ手順（無料プラン）
+
+1. **Cloudflare Workers へバックエンドをデプロイ**
+   ```bash
+   cd worker
+   npx wrangler login
+   npm run deploy
+   ```
+   出力された URL（例: `https://markov-game-api.<subdomain>.workers.dev`）を控えます。無料プランのまま `new_sqlite_classes` の Durable Objects と WebSocket Hibernation が利用できます。
+2. **GitHub Pages を有効化**
+   GitHub リポジトリの **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選択します。
+3. **API URL を GitHub Variables に設定**
+   **Settings → Secrets and variables → Actions → Variables** に `VITE_APP_API_URL` を作成し、手順 1 で控えた Workers の URL を設定します。`.github/workflows/deploy-pages.yml` が自動ビルド＆デプロイします。
+4. **（任意）CORS の絞り込みと Worker の自動デプロイ**
+   - `worker/wrangler.toml` の `FRONTEND_URL` を `https://<username>.github.io` に変更すると、GitHub Pages からのアクセスのみに許可元を限定できます。
+   - GitHub Secrets に `CLOUDFLARE_API_TOKEN` を設定すると、`.github/workflows/deploy-worker.yml` により `worker/` の変更時に自動テスト＆デプロイが実行されます。

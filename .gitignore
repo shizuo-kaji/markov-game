@@ -10,6 +10,10 @@ dist-ssr
 # Node modules
 node_modules/
 
+# Cloudflare Workers
+.wrangler/
+.dev.vars
+
 # Build output
 build/
 
