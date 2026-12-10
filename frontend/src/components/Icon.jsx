@@ -18,6 +18,7 @@ export default function Icon({ name = "arrow", size = 20, ...props }) {
       "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m18 0v-2a4 4 0 0 0-3-4M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8m8 0a4 4 0 0 1 0 8",
     spark: "m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z",
     chart: "M4 3v18h17M8 16v-5M13 16V6M18 16v-8",
+    swap: "M4 9h16m-4-4 4 4-4 4M20 15H4m4-4-4 4 4 4",
   };
   return (
     <svg

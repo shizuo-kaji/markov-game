@@ -1,20 +1,17 @@
 import { useI18n } from "../i18n/useI18n.js";
 import Icon from "../components/Icon.jsx";
+
 export default function Guide() {
   const { t } = useI18n();
   return (
     <div className="page guide-page">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">A FIELD GUIDE TO THE FLOW</span>
-          <h1>{t("遊びが、発見に変わるまで。")}</h1>
-          <p className="lead">
-            {t("数式は、体験したことに名前をつけるために。")}
-          </p>
+          <h1>{t("ルールと数理モデル")}</h1>
         </div>
-        <a className="button primary" href="#lab">
+        <a className="button primary small" href="#lab">
           {t("実験室を開く")}
-          <Icon name="arrow" />
+          <Icon name="arrow" size={16} />
         </a>
       </div>
       <div className="guide-layout">
@@ -35,7 +32,7 @@ export default function Guide() {
               document.getElementById("concepts").scrollIntoView();
             }}
           >
-            {t("数学とのつながり")}
+            {t("数理モデル")}
           </a>
           <a
             href="#guide"
@@ -44,13 +41,12 @@ export default function Guide() {
               document.getElementById("teachers").scrollIntoView();
             }}
           >
-            {t("授業で使う")}
+            {t("授業での活用例")}
           </a>
         </nav>
         <div className="guide-content">
           <section id="rules" className="panel">
-            <span className="eyebrow">HOW TO PLAY</span>
-            <h2>{t("あなたのお店に、人を集めよう。")}</h2>
+            <h2>{t("遊び方")}</h2>
             <p>
               {t(
                 "街にはプレイヤーのお店と公共施設があります。人々は矢印に沿ってランダムに歩きます。最後に自分のお店にいる人の割合が高いプレイヤーの勝ちです。",
@@ -104,8 +100,7 @@ export default function Guide() {
             </div>
           </section>
           <section id="concepts" className="panel">
-            <span className="eyebrow">THE MATHEMATICS</span>
-            <h2>{t("4つの言葉を、体験と結びつけよう。")}</h2>
+            <h2>{t("数理モデル")}</h2>
             <article>
               <h3>{t("1. 重みは、確率そのものではない")}</h3>
               <p>
@@ -181,8 +176,7 @@ export default function Guide() {
             </article>
           </section>
           <section id="teachers" className="panel">
-            <span className="eyebrow">FOR THE CLASSROOM</span>
-            <h2>{t("20分で、予想・実験・説明。")}</h2>
+            <h2>{t("授業での活用例")}</h2>
             <p>
               {t(
                 "以下は今回提案する授業案です。過去の高校生向け実施時の設定や検証済みの学習効果を示すものではありません。",

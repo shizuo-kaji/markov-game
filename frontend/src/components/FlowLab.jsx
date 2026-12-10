@@ -27,7 +27,9 @@ export default function FlowLab({
   selection,
   onSelect,
   changes = [],
-  title = "街の流れを観察",
+  draftMoves = [],
+  myNodeId = null,
+  title = "盤面",
   autoPlay = false,
   mode = "experiment",
   initialDistribution,
@@ -51,6 +53,7 @@ export default function FlowLab({
   );
   const [focus, setFocus] = useState("");
   const [view, setView] = useState(() => makeView(initial, stationary));
+
   const advance = useCallback(
     () =>
       setView((previous) => {
@@ -74,6 +77,7 @@ export default function FlowLab({
       }),
     [transition, stationary],
   );
+
   useEffect(() => {
     if (!running || planning) return;
     const timer = setInterval(() => {
@@ -81,6 +85,7 @@ export default function FlowLab({
     }, speed);
     return () => clearInterval(timer);
   }, [running, planning, speed, advance]);
+
   const reset = (nextStart) => {
     setStart(nextStart);
     setRunning(false);
@@ -94,6 +99,7 @@ export default function FlowLab({
             : nodes.map((_, i) => Number(i === Number(nextStart)));
     setView(makeView(dist, stationary));
   };
+
   // Planning always uses the exact stationary solve, including a proposed board.
   const distribution = planning ? stationary : view.dist;
   const distance = totalVariation(distribution, stationary);
@@ -104,22 +110,16 @@ export default function FlowLab({
         `${4 + (i / Math.max(1, view.errors.length - 1)) * 112},${34 - (error / maxError) * 30}`,
     )
     .join(" ");
+
   return (
     <div
       className={`flow-lab ${planning ? "planning-board" : "simulation-board"}`}
     >
       <section className="board-card" aria-label={t(title)}>
-        <div className="board-heading">
+        <div className="board-header-bar">
           <h2>{t(title)}</h2>
-          <span
-            className={`pill ${planning || distance < 0.001 ? "success" : ""}`}
-          >
-            {planning ? t("定常分布 π") : t("ステップ {0}", [view.step])}
-          </span>
-        </div>
-        <div className="board-tools">
-          <label>
-            {t("出発点")}{" "}
+          <label className="board-filter">
+            {t("出発点")}
             <select
               value={focus}
               onChange={(event) => setFocus(event.target.value)}
@@ -134,12 +134,13 @@ export default function FlowLab({
               ))}
             </select>
           </label>
-          <span>
-            {planning
-              ? t("割合 = 得点 · πP = π")
-              : t("円弧：今の割合 / 目印：定常分布 π")}
+          <span
+            className={`pill ${planning || distance < 0.001 ? "success" : ""}`}
+          >
+            {planning ? t("定常分布 π") : t("ステップ {0}", [view.step])}
           </span>
         </div>
+
         <NetworkBoard
           nodes={nodes}
           matrix={matrix}
@@ -147,6 +148,8 @@ export default function FlowLab({
           selection={selection}
           onSelect={onSelect}
           changes={changes}
+          draftMoves={draftMoves}
+          myNodeId={myNodeId}
           distribution={distribution}
           targetDistribution={planning ? undefined : stationary}
           particles={planning ? [] : view.particles}
@@ -154,6 +157,7 @@ export default function FlowLab({
           duration={speed}
           focusSource={focus}
         />
+
         {!planning && (
           <>
             <div className="convergence-strip">
@@ -172,13 +176,13 @@ export default function FlowLab({
                 <polyline
                   points={curve}
                   fill="none"
-                  stroke="#267b62"
+                  stroke="#14634b"
                   strokeWidth="2"
                 />
               </svg>
               <span className="fixed-point-note">
                 {distance < 0.001
-                  ? t("ほぼ定常 · 人は動き、割合は保たれる")
+                  ? t("定常状態に到達")
                   : t("xₜ₊₁ = xₜP → π")}
               </span>
             </div>
@@ -187,7 +191,7 @@ export default function FlowLab({
                 className="button primary small"
                 onClick={() => setRunning(!running)}
               >
-                <Icon name={running ? "pause" : "play"} size={16} />
+                <Icon name={running ? "pause" : "play"} size={15} />
                 {running ? t("一時停止") : t("流れを再生")}
               </button>
               <button
@@ -197,7 +201,7 @@ export default function FlowLab({
                   advance();
                 }}
               >
-                <Icon name="step" size={16} />
+                <Icon name="step" size={15} />
                 {t("1ステップ")}
               </button>
               <button
@@ -214,7 +218,7 @@ export default function FlowLab({
                   reset(initialDistribution ? "previous" : "uniform")
                 }
               >
-                <Icon name="reset" size={18} />
+                <Icon name="reset" size={17} />
               </button>
             </div>
             <details className="simulation-settings">
@@ -259,12 +263,10 @@ export default function FlowLab({
                   "割合は xₜ₊₁ = xₜP で計算。点は80人のランダムな移動を表します。",
                 )}
               </p>
-              <p className="fine-print">
-                {t("π から1ステップ動かしても、割合は変わらない。")}
-              </p>
             </details>
           </>
         )}
+
         <details className="matrix-details">
           <summary>{t("移動確率の行列 P を見る")}</summary>
           <p className="fine-print">
@@ -286,9 +288,34 @@ export default function FlowLab({
                 {nodes.map((node, i) => (
                   <tr key={node.id}>
                     <th>{node.name}</th>
-                    {transition[i].map((p, j) => (
-                      <td key={j}>{percent(p)}</td>
-                    ))}
+                    {transition[i].map((p, j) => {
+                      const isSelected =
+                        selection?.source === node.id &&
+                        selection?.target === nodes[j].id;
+                      return (
+                        <td
+                          key={j}
+                          className={isSelected ? "selected-cell" : ""}
+                        >
+                          {onSelect ? (
+                            <button
+                              type="button"
+                              className="matrix-cell-btn"
+                              onClick={() =>
+                                onSelect({
+                                  source: node.id,
+                                  target: nodes[j].id,
+                                })
+                              }
+                            >
+                              {percent(p)}
+                            </button>
+                          ) : (
+                            percent(p)
+                          )}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>

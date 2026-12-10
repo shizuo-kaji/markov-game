@@ -9,6 +9,7 @@ import Icon from "../components/Icon.jsx";
 import DeleteRoom from "../components/DeleteRoom.jsx";
 import { api, readStorage, writeStorage } from "../utils/api.js";
 import { applyMoves, COLORS, percent, signed } from "../utils/markov.js";
+
 function Scoreboard({ room, playerId }) {
   const { t } = useI18n();
   return (
@@ -24,13 +25,11 @@ function Scoreboard({ room, playerId }) {
           <div
             key={player.id}
             className={`score-card ${player.id === playerId ? "my-score" : ""}`}
-            style={{
-              "--player-color": COLORS[index],
-            }}
+            style={{ "--player-color": COLORS[index] }}
           >
             <div>
               <span className="player-dot" />
-              {player.name}
+              <span className="score-name">{player.name}</span>
               <small>
                 {player.id === playerId
                   ? t("あなた")
@@ -49,40 +48,42 @@ function Scoreboard({ room, playerId }) {
     </div>
   );
 }
-function ShareRoom({ room }) {
+
+function ShareRoom({ room, compact = false }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}${window.location.pathname}#room/${room.id}`;
   return (
-    <div className="share-room">
-      <label className="field">
-        {t("同じ街で遊ぶ人に、このリンクを共有")}
-        <div className="share-input">
-          <input
-            value={link}
-            readOnly
-            aria-label={t("ルームの共有リンク")}
-            onFocus={(e) => e.target.select()}
-          />
-          <button
-            className="button small"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(link);
-                setCopied(true);
-              } catch {
-                setCopied(false);
-              }
-            }}
-          >
-            <Icon name={copied ? "check" : "link"} size={17} />
-            {copied ? t("コピー済み") : t("コピー")}
-          </button>
-        </div>
-      </label>
+    <div className={`share-room ${compact ? "compact-share" : ""}`}>
+      {!compact && (
+        <span className="share-label">{t("招待リンク")}</span>
+      )}
+      <div className="share-input">
+        <input
+          value={link}
+          readOnly
+          aria-label={t("ルームの共有リンク")}
+          onFocus={(e) => e.target.select()}
+        />
+        <button
+          className="button small"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(link);
+              setCopied(true);
+            } catch {
+              setCopied(false);
+            }
+          }}
+        >
+          <Icon name={copied ? "check" : "link"} size={15} />
+          {copied ? t("コピー済み") : t("コピー")}
+        </button>
+      </div>
     </div>
   );
 }
+
 function Lobby({ room, session, onJoin, onSpectate }) {
   const { t } = useI18n();
   const available = room.players.find(
@@ -94,6 +95,7 @@ function Lobby({ room, session, onJoin, onSpectate }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const target = room.players.find((player) => player.id === selected);
+
   const join = async () => {
     if (busy) return;
     setBusy(true);
@@ -106,30 +108,27 @@ function Lobby({ room, session, onJoin, onSpectate }) {
       setBusy(false);
     }
   };
+
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">WELCOME TO YOUR TOWN</span>
+      <div className="lobby-header panel">
+        <div className="lobby-title-group">
           <h1>{room.name}</h1>
-          <p className="lead">
-            {t("あなたのお店を選んで、街の流れを変えよう。")}
-          </p>
+          <span className="pill">
+            {t("{0}pt × {1}R", [
+              room.settings.points_per_round_K,
+              room.settings.max_turns_S,
+            ])}
+          </span>
         </div>
-        <span className="pill">
-          {t("{0}pt × {1}ラウンド", [
-            room.settings.points_per_round_K,
-            room.settings.max_turns_S,
-          ])}
-        </span>
+        <ShareRoom room={room} compact />
       </div>
+
       <div className="game-layout">
         <section className="board-card lobby-board">
-          <div className="board-heading">
-            <div>
-              <span className="eyebrow">YOUR STARTING MAP</span>
-              <h2>{t("この街で、どんな流れを作る？")}</h2>
-            </div>
+          <div className="board-header-bar">
+            <h2>{t("初期盤面")}</h2>
+            <span className="pill">{t("定常分布 π")}</span>
           </div>
           <NetworkBoard
             nodes={room.nodes}
@@ -137,29 +136,15 @@ function Lobby({ room, session, onJoin, onSpectate }) {
             transition={room.transition}
             distribution={room.scores}
           />
-          <div className="lobby-rules">
-            <div>
-              <span>01</span>
-              <strong>{t("辺の重みを変える")}</strong>
-            </div>
-            <div>
-              <span>02</span>
-              <strong>{t("全員で同時に反映")}</strong>
-            </div>
-            <div>
-              <span>03</span>
-              <strong>{t("最後の割合で勝負")}</strong>
-            </div>
-          </div>
           <p className="fine-print">
             {t(
-              "得点は定常分布でのあなたのお店の割合。最初から全ての点の合計は100%です。",
+              "辺の重みを変えて全員同時に提出し、最終ラウンドの定常分布の割合で順位を決めます。",
             )}
           </p>
         </section>
+
         <aside className="editor-panel">
-          <span className="eyebrow">CHOOSE YOUR PLACE</span>
-          <h2>{t("どのお店で参加する？")}</h2>
+          <h2>{t("席を選んで参加")}</h2>
           <div className="seat-list">
             {room.players.map((player, i) => (
               <button
@@ -172,12 +157,7 @@ function Lobby({ room, session, onJoin, onSpectate }) {
                 }
                 onClick={() => setSelected(player.id)}
               >
-                <span
-                  className="seat-number"
-                  style={{
-                    background: COLORS[i],
-                  }}
-                >
+                <span className="seat-number" style={{ background: COLORS[i] }}>
                   {i + 1}
                 </span>
                 <span>
@@ -190,12 +170,12 @@ function Lobby({ room, session, onJoin, onSpectate }) {
                         : t("参加できます")}
                   </small>
                 </span>
-                {selected === player.id && <Icon name="check" size={19} />}
+                {selected === player.id && <Icon name="check" size={18} />}
               </button>
             ))}
           </div>
           <label className="field">
-            {t("あなたの名前（任意）")}
+            {t("表示名（任意）")}
             <input
               value={name}
               maxLength={24}
@@ -218,26 +198,18 @@ function Lobby({ room, session, onJoin, onSpectate }) {
             }
             onClick={join}
           >
-            {busy ? t("参加しています…") : t("このお店で参加する")}
-            <Icon name="arrow" />
+            {busy ? t("参加しています…") : t("この席で参加する")}
+            <Icon name="arrow" size={17} />
           </button>
           <button className="button full" onClick={onSpectate}>
             {t("観戦する")}
           </button>
-          <div className="callout">
-            <Icon name="book" size={18} />
-            <p>
-              {t(
-                "1回の増減に1ポイント。使い切らずに提出してもOK。全員が提出すると流れが変わります。",
-              )}
-            </p>
-          </div>
         </aside>
       </div>
-      <ShareRoom room={room} />
     </>
   );
 }
+
 function RoundEditor({ room, session, updateRoom }) {
   const { t } = useI18n();
   const key = `draft:${room.id}:${room.round}:${session.player_id}`;
@@ -259,9 +231,11 @@ function RoundEditor({ room, session, updateRoom }) {
   );
   const spent = moves.reduce((sum, move) => sum + Math.abs(move.delta), 0);
   const budget = room.settings.points_per_round_K;
+
   useEffect(() => {
     writeStorage(key, moves);
   }, [key, moves]);
+
   const change = (source, target, delta) => {
     if (busy) return;
     if (!source) {
@@ -272,17 +246,10 @@ function RoundEditor({ room, session, updateRoom }) {
       ...current.filter(
         (move) => move.source !== source || move.target !== target,
       ),
-      ...(delta
-        ? [
-            {
-              source,
-              target,
-              delta,
-            },
-          ]
-        : []),
+      ...(delta ? [{ source, target, delta }] : []),
     ]);
   };
+
   const submit = async () => {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -325,6 +292,7 @@ function RoundEditor({ room, session, updateRoom }) {
       setBusy(false);
     }
   };
+
   return (
     <div className="game-layout">
       <div className="play-board-column">
@@ -334,7 +302,9 @@ function RoundEditor({ room, session, updateRoom }) {
           matrix={preview ? projected : room.matrix}
           selection={selection}
           onSelect={setSelection}
-          title={preview ? t("変更後の予測") : t("いまの街")}
+          draftMoves={moves}
+          myNodeId={session.player_id}
+          title={preview ? t("変更後の予測") : t("現在の盤面")}
         />
         <label className="preview-toggle">
           <input
@@ -342,29 +312,20 @@ function RoundEditor({ room, session, updateRoom }) {
             checked={preview}
             onChange={(e) => setPreview(e.target.checked)}
           />
-          {t("自分の変更だけを盤面でプレビュー")}
-          <span>{t("相手の手は含みません")}</span>
+          {t("盤面に仮反映（自分の変更のみ）")}
         </label>
       </div>
       <aside className="editor-panel">
-        <div className="editor-heading">
-          <h2>{t("重みを変更")}</h2>
-        </div>
         <div className="budget">
-          <span>{t("使えるポイント")}</span>
+          <span>{t("残りポイント")}</span>
           <strong>
             {budget - spent}
             <small> / {budget}</small>
           </strong>
           <div className="budget-dots">
-            {Array.from(
-              {
-                length: budget,
-              },
-              (_, i) => (
-                <i key={i} className={i < budget - spent ? "available" : ""} />
-              ),
-            )}
+            {Array.from({ length: budget }, (_, i) => (
+              <i key={i} className={i < budget - spent ? "available" : ""} />
+            ))}
           </div>
         </div>
         <EdgeEditor
@@ -392,7 +353,7 @@ function RoundEditor({ room, session, updateRoom }) {
             : moves.length
               ? t("この変更で提出する")
               : t("変更せずに提出する")}
-          <Icon name="check" size={18} />
+          <Icon name="check" size={17} />
         </button>
         <p className="fine-print">
           {t("全員の提出後に反映。残りポイントは持ち越せません。")}
@@ -402,11 +363,12 @@ function RoundEditor({ room, session, updateRoom }) {
     </div>
   );
 }
+
 function ReadyList({ room, playerId }) {
   const { t } = useI18n();
   return (
     <div className="ready-list">
-      <h3>{t("みんなの準備")}</h3>
+      <h3>{t("提出状況")}</h3>
       {room.players.map((player) => (
         <div key={player.id}>
           <span>
@@ -429,13 +391,14 @@ function ReadyList({ room, playerId }) {
     </div>
   );
 }
+
 function HistoryChart({ room }) {
   const { t } = useI18n();
   return (
     <section className="panel history-panel">
       <div className="section-heading">
-        <h2>{t("作戦のあとを、たどってみよう。")}</h2>
-        <span className="pill">{t("得点の推移")}</span>
+        <h2>{t("得点推移")}</h2>
+        <span className="pill">{t("定常分布")}</span>
       </div>
       <div className="history-chart">
         <svg
@@ -443,13 +406,13 @@ function HistoryChart({ room }) {
           role="img"
           aria-label={t("各プレイヤーのラウンドごとの定常分布の得点")}
         >
-          <g fill="#708174" fontSize="12">
+          <g fill="#5c6e62" fontSize="12">
             {[0, 0.25, 0.5, 0.75, 1].map((value) => (
               <g key={value}>
                 <text x="0" y={174 - value * 150}>
                   {Math.round(value * 100)}%
                 </text>
-                <path d={`M38 ${170 - value * 150}H630`} stroke="#e4e8df" />
+                <path d={`M38 ${170 - value * 150}H630`} stroke="#dfe5d9" />
               </g>
             ))}
           </g>
@@ -474,7 +437,7 @@ function HistoryChart({ room }) {
               y="198"
               textAnchor="middle"
               fontSize="11"
-              fill="#708174"
+              fill="#5c6e62"
             >
               {entry.round === 0 ? t("開始") : `R${entry.round}`}
             </text>
@@ -484,11 +447,7 @@ function HistoryChart({ room }) {
       <div className="chart-legend">
         {room.players.map((player, i) => (
           <span key={player.id}>
-            <i
-              style={{
-                background: COLORS[i],
-              }}
-            />
+            <i style={{ background: COLORS[i] }} />
             {player.name}
           </span>
         ))}
@@ -521,6 +480,7 @@ function HistoryChart({ room }) {
     </section>
   );
 }
+
 function Review({ room, round, onContinue }) {
   const { t } = useI18n();
   const entry =
@@ -536,15 +496,12 @@ function Review({ room, round, onContinue }) {
   return (
     <>
       <div className="review-banner">
-        <span className="feature-icon">
-          <Icon name="chart" />
-        </span>
         <div>
           <h1>{t("ラウンド {0} の結果", [entry.round])}</h1>
         </div>
         <button className="button primary" onClick={onContinue}>
-          {room.status === "finished" ? t("結果を見る") : t("次の操作へ")}
-          <Icon name="arrow" />
+          {room.status === "finished" ? t("結果を見る") : t("次のラウンドへ")}
+          <Icon name="arrow" size={17} />
         </button>
       </div>
       <div className="game-layout">
@@ -558,7 +515,7 @@ function Review({ room, round, onContinue }) {
           selection={selection}
           onSelect={setSelection}
           autoPlay
-          title={t("ラウンド {0} の街", [entry.round])}
+          title={t("ラウンド {0} の盤面", [entry.round])}
         />
         <aside className="editor-panel">
           <h2>{t("重みの変化")}</h2>
@@ -639,6 +596,7 @@ function Review({ room, round, onContinue }) {
     </>
   );
 }
+
 function Results({ room, exportRoom, onReview }) {
   const { t } = useI18n();
   const ranking = room.players
@@ -652,19 +610,8 @@ function Results({ room, exportRoom, onReview }) {
   );
   const download = () => {
     const blob = new Blob(
-      [
-        JSON.stringify(
-          {
-            schema_version: 2,
-            ...exportRoom,
-          },
-          null,
-          2,
-        ),
-      ],
-      {
-        type: "application/json",
-      },
+      [JSON.stringify({ schema_version: 2, ...exportRoom }, null, 2)],
+      { type: "application/json" },
     );
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -675,24 +622,36 @@ function Results({ room, exportRoom, onReview }) {
   };
   return (
     <>
-      <div className="result-hero">
-        <span className="result-icon">
-          <Icon name="spark" size={38} />
-        </span>
-        <span className="eyebrow">EVERY MOVE TELLS A STORY</span>
-        <h1>
-          {winners.length > 1
-            ? t("一緒に、いちばん人気の店へ。")
-            : t("{0}が、いちばん人気の店に。", [winners[0].name])}
-        </h1>
-        <p>
-          {t("{0}ラウンド、おつかれさまでした。最後の街の流れを振り返ろう。", [
-            room.settings.max_turns_S,
-          ])}
-        </p>
+      <div className="result-header panel">
+        <div>
+          <h1>
+            {winners.length > 1
+              ? t("結果：引き分け")
+              : t("1位：{0}", [winners[0].name])}
+          </h1>
+          <p>{t("全 {0} ラウンド終了", [room.settings.max_turns_S])}</p>
+        </div>
+        <div className="result-actions">
+          <a href="#new" className="button primary small">
+            {t("新しいルームを作る")}
+            <Icon name="arrow" size={16} />
+          </a>
+          <button className="button small" onClick={onReview}>
+            <Icon name="play" size={15} />
+            {t("最終ラウンドを再生")}
+          </button>
+          <button className="button small" onClick={download}>
+            <Icon name="download" size={15} />
+            {t("結果を保存（JSON）")}
+          </button>
+          <a className="button small" href="#lab">
+            {t("実験室で試す")}
+          </a>
+        </div>
       </div>
+
       <div className="ranking-list">
-        {ranking.map((player, i) => (
+        {ranking.map((player) => (
           <div className="ranking-row" key={player.id}>
             <span className="rank">
               {ranking.filter((p) => p.score > player.score + 1e-9).length + 1}
@@ -711,7 +670,6 @@ function Results({ room, exportRoom, onReview }) {
               />
             </div>
             <b>{percent(player.score)}</b>
-            {i === 0 && <Icon name="spark" />}
           </div>
         ))}
       </div>
@@ -721,36 +679,10 @@ function Results({ room, exportRoom, onReview }) {
         )}
       </p>
       <HistoryChart room={room} />
-      <div className="result-actions">
-        <a href="#new" className="button primary">
-          {t("もう一度、新しい街で")}
-          <Icon name="arrow" />
-        </a>
-        <button className="button" onClick={onReview}>
-          <Icon name="play" />
-          {t("最後の流れを再生")}
-        </button>
-        <button className="button" onClick={download}>
-          <Icon name="download" />
-          {t("結果を保存（JSON）")}
-        </button>
-        <a className="button" href="#lab">
-          {t("実験室で続きを試す")}
-        </a>
-      </div>
-      <div className="callout">
-        <Icon name="book" />
-        <p>
-          <strong>{t("得点の大きさだけでなく、作戦の理由も。")}</strong>
-          <br />
-          {t(
-            "どの変更が効いた？ ほかのプレイヤーの変更で予想が変わった？ グラフを見ながら説明してみよう。",
-          )}
-        </p>
-      </div>
     </>
   );
 }
+
 export default function GameRoom({ id }) {
   const { t } = useI18n();
   const {
@@ -769,13 +701,15 @@ export default function GameRoom({ id }) {
   );
   const [historyRound, setHistoryRound] = useState(null);
   const lastActivity = useRef(0);
+
   const recordActivity = () => {
     const ownerToken = readStorage(`owner:${id}`);
     if (
       (!session?.token && !ownerToken) ||
       Date.now() - lastActivity.current < 15000
-    )
+    ) {
       return;
+    }
     lastActivity.current = Date.now();
     api(`/rooms/${id}/activity`, {
       method: "POST",
@@ -785,16 +719,13 @@ export default function GameRoom({ id }) {
       if (err.status === 404) forgetRoom(err.message);
     });
   };
+
   const join = async (playerId, name) => {
     const result = await api(`/rooms/${id}/join`, {
       token: session?.token,
       body: {
         player_id: playerId,
-        ...(name.trim()
-          ? {
-              name: name.trim(),
-            }
-          : {}),
+        ...(name.trim() ? { name: name.trim() } : {}),
       },
     });
     const next = {
@@ -805,6 +736,7 @@ export default function GameRoom({ id }) {
     setSession(next);
     updateRoom(result.room);
   };
+
   const latestRound = room?.history.at(-1).round || 0;
   const reviewing =
     historyRound ??
@@ -820,17 +752,14 @@ export default function GameRoom({ id }) {
         : room.status === "finished"
           ? "results"
           : `round-${room.round}-${waiting ? "waiting" : "playing"}`;
+
   useEffect(() => {
     if (viewId === "loading") return;
-    window.scrollTo({
-      top: 0,
-      behavior: "instant",
-    });
-    document.getElementById("main")?.focus({
-      preventScroll: true,
-    });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.getElementById("main")?.focus({ preventScroll: true });
   }, [viewId]);
-  if (!room)
+
+  if (!room) {
     return (
       <div className="page loading-page">
         {!removed && <div className="loading-orbit" />}
@@ -839,21 +768,22 @@ export default function GameRoom({ id }) {
             ? t("ルームは終了しました")
             : error
               ? t("接続を確認してください")
-              : t("街を開いています…")}
+              : t("ルームを読み込み中…")}
         </h1>
-        <p role="status">
-          {t(error) || t("サーバーの起動には1分ほどかかる場合があります。")}
-        </p>
+        <p role="status">{t(error) || t("接続しています…")}</p>
         <a className="button" href="#home">
           {t("ホームに戻る")}
         </a>
       </div>
     );
+  }
+
   const continueGame = () => {
     setSeenRound(latestRound);
     writeStorage(`seen:${id}`, latestRound);
     setHistoryRound(null);
   };
+
   return (
     <div
       className="page game-page"
@@ -927,25 +857,22 @@ export default function GameRoom({ id }) {
         />
       ) : (
         <>
-          <div className="page-heading game-heading">
-            <div>
-              <h1>
+          <div className="play-top-bar">
+            <div className="round-badge">
+              <strong>
+                R {room.round}
+                <small>/{room.settings.max_turns_S}</small>
+              </strong>
+              <span>
                 {spectating
                   ? t("観戦中")
                   : waiting
                     ? t("提出済み")
-                    : t("作戦を考える")}
-              </h1>
+                    : t("操作中")}
+              </span>
             </div>
-            <div className="round-counter">
-              <span>ROUND</span>
-              <strong>
-                {room.round}
-                <small> / {room.settings.max_turns_S}</small>
-              </strong>
-            </div>
+            <Scoreboard room={room} playerId={session?.player_id} />
           </div>
-          <Scoreboard room={room} playerId={session?.player_id} />
           {session && !waiting ? (
             <RoundEditor
               key={`${id}:${room.round}`}
@@ -960,10 +887,10 @@ export default function GameRoom({ id }) {
                 mode="planning"
                 nodes={room.nodes}
                 matrix={room.matrix}
-                title={t("現在の街を観察")}
+                myNodeId={session?.player_id}
+                title={t("現在の盤面")}
               />
               <aside className="editor-panel">
-                <h2>{t("提出状況")}</h2>
                 <ReadyList room={room} playerId={session?.player_id} />
                 <ShareRoom room={room} />
                 {spectating && (

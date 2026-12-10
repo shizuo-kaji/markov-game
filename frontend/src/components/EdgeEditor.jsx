@@ -9,6 +9,7 @@ import {
   COLORS,
 } from "../utils/markov.js";
 import Icon from "./Icon.jsx";
+
 export default function EdgeEditor({
   nodes,
   matrix,
@@ -60,6 +61,7 @@ export default function EdgeEditor({
     matrix[source][target] + next >= 0 &&
     (!Number.isFinite(budget) ||
       spent - Math.abs(delta) + Math.abs(next) <= budget);
+
   return (
     <>
       <div className="edge-selects">
@@ -82,7 +84,21 @@ export default function EdgeEditor({
             ))}
           </select>
         </label>
-        <Icon name="arrow" size={18} />
+        <button
+          type="button"
+          className="icon-button edge-swap-btn"
+          title={t("出発点と行き先を入れ替える")}
+          aria-label={t("出発点と行き先を入れ替える")}
+          disabled={disabled || source === target}
+          onClick={() =>
+            onSelect({
+              source: nodes[target].id,
+              target: nodes[source].id,
+            })
+          }
+        >
+          <Icon name="swap" size={16} />
+        </button>
         <label className="field">
           {t("行き先")}
           <select
@@ -103,8 +119,18 @@ export default function EdgeEditor({
           </select>
         </label>
       </div>
+
       <div className="weight-control">
-        <span className="muted">{t("この辺の重み")}</span>
+        <div className="weight-control-head">
+          <span className="muted">{t("この辺の重み")}</span>
+          {delta !== 0 && (
+            <span
+              className={`weight-delta-pill ${delta > 0 ? "positive" : "negative"}`}
+            >
+              {signed(delta)}
+            </span>
+          )}
+        </div>
         <div className="weight-stepper">
           <button
             className="button"
@@ -137,12 +163,66 @@ export default function EdgeEditor({
           {percent(nextTransition[source][target])}
         </span>
       </div>
+
+      {!!moves.length && (
+        <div className="draft-list">
+          <div className="section-heading">
+            <h3>{t("予定している変更")}</h3>
+            <button
+              className="text-link"
+              disabled={disabled}
+              onClick={() => onChange(null, null, 0)}
+            >
+              {t("全取消")}
+            </button>
+          </div>
+          <div className="draft-chips">
+            {moves.map((move) => {
+              const fromName = nodes.find((n) => n.id === move.source)?.name;
+              const toName = nodes.find((n) => n.id === move.target)?.name;
+              return (
+                <div
+                  className="draft-chip"
+                  key={`${move.source}-${move.target}`}
+                >
+                  <button
+                    type="button"
+                    className="draft-chip-select"
+                    disabled={disabled}
+                    onClick={() =>
+                      onSelect({ source: move.source, target: move.target })
+                    }
+                  >
+                    <span>
+                      {fromName} → {toName}
+                    </span>
+                    <b className={move.delta > 0 ? "positive" : "negative"}>
+                      {signed(move.delta)}
+                    </b>
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    disabled={disabled}
+                    aria-label={t("{0}から{1}への変更を取り消す", [
+                      fromName,
+                      toName,
+                    ])}
+                    onClick={() => onChange(move.source, move.target, 0)}
+                  >
+                    <Icon name="close" size={13} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <details className="probability-details">
-        <summary>{t("出発点からの確率を比べる")}</summary>
+        <summary>{t("出発点からの確率一覧")}</summary>
         <p className="fine-print">
-          {t(
-            "同じ出発点から出る重みの合計で割ります。1本を増やすと、ほかの行き先の確率は下がります。",
-          )}
+          {t("出発点からの重みに ε = 0.01 を加えて正規化した確率です。")}
         </p>
         <div className="probability-list">
           {nodes.map((node, i) => (
@@ -158,11 +238,7 @@ export default function EdgeEditor({
               className={i === target ? "selected-probability" : ""}
             >
               <span>
-                <i
-                  style={{
-                    background: COLORS[i],
-                  }}
-                />
+                <i style={{ background: COLORS[i] }} />
                 {node.name}
               </span>
               <span>
@@ -172,54 +248,12 @@ export default function EdgeEditor({
             </button>
           ))}
         </div>
-        <p className="fine-print">
-          {t("計算では全ての重みに ε = 0.01 を加えます。")}
-          {alpha < 1 &&
-            t("さらに{0}%の確率で、全ての点へ均等にジャンプします。", [
-              Math.round((1 - alpha) * 100),
-            ])}
-        </p>
       </details>
-      {!!moves.length && (
-        <div className="draft-list">
-          <div className="section-heading">
-            <h3>{t("予定している変更")}</h3>
-            <button
-              className="text-link"
-              disabled={disabled}
-              onClick={() => onChange(null, null, 0)}
-            >
-              {t("全て戻す")}
-            </button>
-          </div>
-          {moves.map((move) => (
-            <div className="draft-item" key={`${move.source}-${move.target}`}>
-              <span>
-                {nodes.find((n) => n.id === move.source)?.name} →{" "}
-                {nodes.find((n) => n.id === move.target)?.name}
-              </span>
-              <b className={move.delta > 0 ? "positive" : "negative"}>
-                {signed(move.delta)}
-              </b>
-              <button
-                className="icon-button"
-                disabled={disabled}
-                aria-label={t("{0}から{1}への変更を取り消す", [
-                  nodes.find((n) => n.id === move.source)?.name,
-                  nodes.find((n) => n.id === move.target)?.name,
-                ])}
-                onClick={() => onChange(move.source, move.target, 0)}
-              >
-                <Icon name="close" size={14} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+
       <details className="prediction-details">
-        <summary>{t("自分の変更だけなら、どうなる？")}</summary>
+        <summary>{t("仮の得点（自分の変更のみ）")}</summary>
         <p className="fine-print">
-          {t("まず予想してから開いてみよう。相手の手は含まない仮の得点です。")}
+          {t("相手の手は含まない仮の計算結果です。")}
         </p>
         {nodes
           .filter((n) => n.kind === "player")

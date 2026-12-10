@@ -137,8 +137,8 @@ export default function GameApp() {
           >
             <span className="brand-mark">
               <svg
-                width="30"
-                height="30"
+                width="22"
+                height="22"
                 viewBox="0 0 30 30"
                 aria-hidden="true"
               >
@@ -153,11 +153,8 @@ export default function GameApp() {
                 <circle cx="23" cy="21" r="4" fill="#f4f3e8" />
               </svg>
             </span>
-            <span>
-              Markovian
-              <span className="brand-town">
-                Town<span className="brand-dot">.</span>
-              </span>
+            <span className="brand-title">
+              Markovian <span className="brand-town">Town<span className="brand-dot">.</span></span>
             </span>
           </a>
           <nav className="main-nav" aria-label={t("メインメニュー")}>
@@ -253,14 +250,13 @@ export default function GameApp() {
         </Suspense>
       </main>
       <footer className="site-footer">
-        <a href="#home">Markovian Town.</a>
-        <span>{t("つながりの中に、数学を見つけよう。")}</span>
+        <a href="#home">Markovian Town</a>
         <a
           href="https://github.com/shizuo-kaji/markov-game"
           target="_blank"
           rel="noreferrer"
         >
-          About / GitHub ↗
+          GitHub ↗
         </a>
       </footer>
     </>

@@ -2,6 +2,7 @@ import { useI18n } from "../i18n/useI18n.js";
 import { useState } from "react";
 import { PRESETS, presetPayload } from "../utils/presets.js";
 import Icon from "./Icon.jsx";
+
 export default function RoomForm({ onCreate, busy, presetId = "solo" }) {
   const { t } = useI18n();
   const initial =
@@ -10,6 +11,7 @@ export default function RoomForm({ onCreate, busy, presetId = "solo" }) {
   const [settings, setSettings] = useState(presetPayload(initial));
   const [nameEdited, setNameEdited] = useState(false);
   const roomName = nameEdited ? settings.name : t(settings.name);
+
   const setValue = (key, value) => {
     setSelected("custom");
     setSettings((current) => ({
@@ -24,17 +26,23 @@ export default function RoomForm({ onCreate, busy, presetId = "solo" }) {
         : {}),
     }));
   };
+
   const invalid =
     settings.num_players_N + settings.num_non_player_nodes_M > 10 ||
     settings.num_players_N + settings.num_non_player_nodes_M < 2 ||
     settings.ai_player_positions.length >= settings.num_players_N;
+
   return (
     <div className="page narrow-page">
-      <a className="back-link" href="#home">
-        <Icon name="back" size={16} />
-        {t("ホームに戻る")}
-      </a>
-      <h1>{t("ルームを作成")}</h1>
+      <div className="page-heading">
+        <div>
+          <a className="back-link" href="#home">
+            <Icon name="back" size={16} />
+            {t("ホームに戻る")}
+          </a>
+          <h1>{t("ルームを作成")}</h1>
+        </div>
+      </div>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -56,7 +64,7 @@ export default function RoomForm({ onCreate, busy, presetId = "solo" }) {
               >
                 <strong>{t(preset.title)}</strong>
                 <span>
-                  {t("{0}人 · 中立{1} · {2}pt · {3}ラウンド", [
+                  {t("{0}人 · 中立{1} · {2}pt · {3}R", [
                     preset.n,
                     preset.m,
                     preset.k,
@@ -136,39 +144,31 @@ export default function RoomForm({ onCreate, busy, presetId = "solo" }) {
                 </label>
               ))}
             </div>
-            <p className="fine-print">
-              {t("おすすめは、2人・中立2点・3ポイント・5ラウンド。")}
-            </p>
             <div>
               <h3>{t("コンピューターに任せる席")}</h3>
               <p className="muted">
                 {t("1人で遊ぶ場合は、プレイヤー2をAIにします。")}
               </p>
               <div className="ai-options">
-                {Array.from(
-                  {
-                    length: settings.num_players_N,
-                  },
-                  (_, i) => (
-                    <label key={i}>
-                      <input
-                        type="checkbox"
-                        checked={settings.ai_player_positions.includes(i + 1)}
-                        onChange={(event) =>
-                          setValue(
-                            "ai_player_positions",
-                            event.target.checked
-                              ? [...settings.ai_player_positions, i + 1]
-                              : settings.ai_player_positions.filter(
-                                  (p) => p !== i + 1,
-                                ),
-                          )
-                        }
-                      />
-                      {t("プレイヤー {0}", [i + 1])}
-                    </label>
-                  ),
-                )}
+                {Array.from({ length: settings.num_players_N }, (_, i) => (
+                  <label key={i}>
+                    <input
+                      type="checkbox"
+                      checked={settings.ai_player_positions.includes(i + 1)}
+                      onChange={(event) =>
+                        setValue(
+                          "ai_player_positions",
+                          event.target.checked
+                            ? [...settings.ai_player_positions, i + 1]
+                            : settings.ai_player_positions.filter(
+                                (p) => p !== i + 1,
+                              ),
+                        )
+                      }
+                    />
+                    {t("プレイヤー {0}", [i + 1])}
+                  </label>
+                ))}
               </div>
             </div>
             <label className="field">
@@ -201,17 +201,13 @@ export default function RoomForm({ onCreate, busy, presetId = "solo" }) {
               className="button primary full"
               disabled={invalid || busy || !settings.name.trim()}
             >
-              {busy ? t("街を準備しています…") : t("ルームを作って進む")}
-              <Icon name="arrow" />
+              {busy ? t("作成中…") : t("ルームを作って進む")}
+              <Icon name="arrow" size={17} />
             </button>
           </div>
         </fieldset>
       </form>
-      <p className="fine-print">
-        {t(
-          "ルームはサーバーのメモリに保存され、サーバー再起動でリセットされます。結果は終了時にダウンロードできます。",
-        )}
-      </p>
+      <p className="fine-print">{t("結果は終了時にJSONで保存できます。")}</p>
     </div>
   );
 }

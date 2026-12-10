@@ -12,23 +12,25 @@ import {
   stationaryDistribution,
   percent,
 } from "../utils/markov.js";
+
 const challenges = [
   {
-    title: "人が集まる道は？",
+    title: "重み変更と定常分布",
     description:
-      "駅 → あなたの店の重みを増やすと、店にいる割合はどうなる？ 予想してから変更しよう。",
+      "駅 → あなたの店の重みを増やすと、定常分布はどう変化するか確認します。",
   },
   {
-    title: "出発点を変えてみよう",
+    title: "初期分布と収束",
     description:
-      "「あなたの店に全員」と「公園に全員」から再生。同じ定常分布に近づく？ 次は「定常分布 π から」で1ステップ動かして、固定点を確かめよう。",
+      "初期分布を変えて再生し、同じ定常分布へ収束することと固定点 πP = π を確認します。",
   },
   {
-    title: "PageRankを体験",
+    title: "PageRankモデル",
     description:
-      "店から出る道を0にして自己ループを強くした街です。ランダムなジャンプを加えると、閉じ込められた人の流れはどう変わる？",
+      "店から出る辺が0の自己ループ状態にランダムジャンプ α を加えて比較します。",
   },
 ];
+
 export default function Laboratory() {
   const { t } = useI18n();
   const nodes = useMemo(() => localizeNodes(LAB_NODES, t), [t]);
@@ -47,6 +49,7 @@ export default function Laboratory() {
     () => applyMoves(matrix, LAB_NODES, moves),
     [matrix, moves],
   );
+
   const change = (source, target, delta) => {
     if (!source) {
       setMoves([]);
@@ -56,17 +59,10 @@ export default function Laboratory() {
       ...current.filter(
         (move) => move.source !== source || move.target !== target,
       ),
-      ...(delta
-        ? [
-            {
-              source,
-              target,
-              delta,
-            },
-          ]
-        : []),
+      ...(delta ? [{ source, target, delta }] : []),
     ]);
   };
+
   const applyExperiment = () => {
     const before = stationaryDistribution(
       buildTransitionMatrix(matrix, alpha),
@@ -79,6 +75,7 @@ export default function Laboratory() {
     setRun((r) => r + 1);
     setMessage({ prediction, before: percent(before), after: percent(after) });
   };
+
   const loadChallenge = (index) => {
     setChallenge(index);
     setMoves([]);
@@ -89,34 +86,26 @@ export default function Laboratory() {
     const next = initialMatrix();
     if (index === 2) {
       next[0] = [8, 0, 0, 0];
-      setSelection({
-        source: "p1",
-        target: "p1",
-      });
-    } else
-      setSelection({
-        source: "n1",
-        target: "p1",
-      });
+      setSelection({ source: "p1", target: "p1" });
+    } else {
+      setSelection({ source: "n1", target: "p1" });
+    }
     setMatrix(next);
   };
+
   return (
     <div className="page">
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">
-            {t("THE FLOW LAB · サーバー接続不要")}
-          </span>
-          <h1>{t("「どうなる？」を、動かしてみる。")}</h1>
-          <p className="lead">
-            {t("重みを変える。人の流れを見る。最後に落ち着く割合を見つける。")}
-          </p>
+      <div className="lab-header">
+        <div className="lab-title-group">
+          <h1>{t("実験室")}</h1>
+          <span className="pill">{t("オフライン動作")}</span>
         </div>
-        <a className="button" href="#new">
+        <a className="button small" href="#new">
           {t("ゲームで試す")}
-          <Icon name="arrow" />
+          <Icon name="arrow" size={16} />
         </a>
       </div>
+
       <div className="challenge-tabs" aria-label={t("実験課題")}>
         {challenges.map((item, i) => (
           <button
@@ -129,15 +118,8 @@ export default function Laboratory() {
           </button>
         ))}
       </div>
-      <div className="challenge-banner">
-        <span className="feature-icon">
-          <Icon name="lab" />
-        </span>
-        <div>
-          <strong>{t(challenges[challenge].title)}</strong>
-          <p>{t(challenges[challenge].description)}</p>
-        </div>
-      </div>
+      <p className="challenge-desc">{t(challenges[challenge].description)}</p>
+
       <div className="game-layout">
         <FlowLab
           key={`${run}-${alpha}`}
@@ -146,15 +128,11 @@ export default function Laboratory() {
           alpha={alpha}
           selection={selection}
           onSelect={setSelection}
+          draftMoves={moves}
           autoPlay={run > 0}
-          title={t("実験中の街")}
+          title={t("盤面")}
         />
         <aside className="editor-panel">
-          <div className="editor-heading">
-            <span className="eyebrow">TRY A SMALL CHANGE</span>
-            <h2>{t("道を変えてみよう")}</h2>
-            <p>{t("回数もポイントも自由。失敗しても、いつでも戻せます。")}</p>
-          </div>
           <EdgeEditor
             nodes={nodes}
             matrix={matrix}
@@ -170,7 +148,7 @@ export default function Laboratory() {
               value={prediction}
               onChange={(event) => setPrediction(event.target.value)}
             >
-              <option value="">{t("予想してみよう（任意）")}</option>
+              <option value="">{t("予想（任意）")}</option>
               <option value="増える">{t("増える")}</option>
               <option value="減る">{t("減る")}</option>
               <option value="ほぼ変わらない">{t("ほぼ変わらない")}</option>
@@ -181,8 +159,8 @@ export default function Laboratory() {
             disabled={!moves.length}
             onClick={applyExperiment}
           >
-            {t("変更して観察")}
-            <Icon name="play" size={17} />
+            {t("設定を適用")}
+            <Icon name="play" size={16} />
           </button>
           {message && (
             <p className="inline-feedback" role="status">
@@ -192,10 +170,10 @@ export default function Laboratory() {
                 <>
                   {message.prediction &&
                     t("予想は「{0}」。", [t(message.prediction)])}
-                  {t(
-                    "あなたの店の定常分布：{0} → {1}。流れを再生して確かめよう。",
-                    [message.before, message.after],
-                  )}
+                  {t("あなたの店の定常分布：{0} → {1}", [
+                    message.before,
+                    message.after,
+                  ])}
                 </>
               )}
             </p>
@@ -205,11 +183,6 @@ export default function Laboratory() {
               <h3>{t("PageRankモード")}</h3>
               <span className="pill">α = {alpha.toFixed(2)}</span>
             </div>
-            <p>
-              {t(
-                "道に沿って進む確率を変えよう。残りは、全ての点へ均等にジャンプ。",
-              )}
-            </p>
             <label className="field" htmlFor="alpha">
               {t("道をたどる確率")} {Math.round(alpha * 100)}%
               <input
@@ -252,27 +225,10 @@ export default function Laboratory() {
             className="button full"
             onClick={() => loadChallenge(challenge)}
           >
-            <Icon name="reset" size={17} />
-            {t("この実験を最初から")}
+            <Icon name="reset" size={16} />
+            {t("初期状態に戻す")}
           </button>
         </aside>
-      </div>
-      <div className="learning-strip">
-        <div>
-          <span>01 / MARKOV CHAIN</span>
-          <h3>{t("次は「今いる場所」で決まる。")}</h3>
-          <p>{t("来た道を覚えていなくても、次の行き先の確率が決まります。")}</p>
-        </div>
-        <div>
-          <span>02 / STATIONARY DISTRIBUTION</span>
-          <h3>{t("流れているのに、変わらない。")}</h3>
-          <p>{t("人が動き続けても、各場所にいる割合はほぼ一定になります。")}</p>
-        </div>
-        <div>
-          <span>03 / FIXED POINT</span>
-          <h3>{t("同じ操作で、同じ割合に。")}</h3>
-          <p>{t("πP = π。この「動かしても変わらない分布」が固定点です。")}</p>
-        </div>
       </div>
     </div>
   );
